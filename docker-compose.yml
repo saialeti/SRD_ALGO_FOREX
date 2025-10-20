@@ -1,0 +1,113 @@
+version: '3.8'
+
+services:
+  webhook-server:
+    build:
+      context: ./webhook-server
+      dockerfile: Dockerfile
+    container_name: trading-webhook-server
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - DISCORD_WEBHOOK_URL=${DISCORD_WEBHOOK_URL}
+      - TRADING_BOT_URL=http://trading-bot:3000/trade
+    depends_on:
+      trading-bot:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - trading-network
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  trading-bot:
+    build:
+      context: ./trading-bot
+      dockerfile: Dockerfile
+    container_name: trading-bot
+    ports:
+      - "3000:3000"
+    environment:
+      - FLASK_ENV=production
+      - FLASK_PORT=${FLASK_PORT}
+      - DB_FILE=/app/data/trades.db
+      # Trading account credentials (loaded from .env file)
+      - ACCOUNT_1_NAME=${ACCOUNT_1_NAME}
+      - ACCOUNT_1_USERNAME=${ACCOUNT_1_USERNAME}
+      - ACCOUNT_1_PASSWORD=${ACCOUNT_1_PASSWORD}
+      - ACCOUNT_1_SERVER=${ACCOUNT_1_SERVER}
+      - ACCOUNT_1_ENVIRONMENT=${ACCOUNT_1_ENVIRONMENT}
+      - ACCOUNT_2_NAME=${ACCOUNT_2_NAME}
+      - ACCOUNT_2_USERNAME=${ACCOUNT_2_USERNAME}
+      - ACCOUNT_2_PASSWORD=${ACCOUNT_2_PASSWORD}
+      - ACCOUNT_2_SERVER=${ACCOUNT_2_SERVER}
+      - ACCOUNT_2_ENVIRONMENT=${ACCOUNT_2_ENVIRONMENT}
+      - ACCOUNT_3_NAME=${ACCOUNT_3_NAME}
+      - ACCOUNT_3_USERNAME=${ACCOUNT_3_USERNAME}
+      - ACCOUNT_3_PASSWORD=${ACCOUNT_3_PASSWORD}
+      - ACCOUNT_3_SERVER=${ACCOUNT_3_SERVER}
+      - ACCOUNT_3_ENVIRONMENT=${ACCOUNT_3_ENVIRONMENT}
+      - ACCOUNT_4_NAME=${ACCOUNT_4_NAME}
+      - ACCOUNT_4_USERNAME=${ACCOUNT_4_USERNAME}
+      - ACCOUNT_4_PASSWORD=${ACCOUNT_4_PASSWORD}
+      - ACCOUNT_4_SERVER=${ACCOUNT_4_SERVER}
+      - ACCOUNT_4_ENVIRONMENT=${ACCOUNT_4_ENVIRONMENT}
+      - ACCOUNT_5_NAME=${ACCOUNT_5_NAME}
+      - ACCOUNT_5_USERNAME=${ACCOUNT_5_USERNAME}
+      - ACCOUNT_5_PASSWORD=${ACCOUNT_5_PASSWORD}
+      - ACCOUNT_5_SERVER=${ACCOUNT_5_SERVER}
+      - ACCOUNT_5_ENVIRONMENT=${ACCOUNT_5_ENVIRONMENT}
+      - ACCOUNT_6_NAME=${ACCOUNT_6_NAME}
+      - ACCOUNT_6_USERNAME=${ACCOUNT_6_USERNAME}
+      - ACCOUNT_6_PASSWORD=${ACCOUNT_6_PASSWORD}
+      - ACCOUNT_6_SERVER=${ACCOUNT_6_SERVER}
+      - ACCOUNT_6_ENVIRONMENT=${ACCOUNT_6_ENVIRONMENT}
+      - ACCOUNT_7_NAME=${ACCOUNT_7_NAME}
+      - ACCOUNT_7_USERNAME=${ACCOUNT_7_USERNAME}
+      - ACCOUNT_7_PASSWORD=${ACCOUNT_7_PASSWORD}
+      - ACCOUNT_7_SERVER=${ACCOUNT_7_SERVER}
+      - ACCOUNT_7_ENVIRONMENT=${ACCOUNT_7_ENVIRONMENT}
+      - ACCOUNT_8_NAME=${ACCOUNT_8_NAME}
+      - ACCOUNT_8_USERNAME=${ACCOUNT_8_USERNAME}
+      - ACCOUNT_8_PASSWORD=${ACCOUNT_8_PASSWORD}
+      - ACCOUNT_8_SERVER=${ACCOUNT_8_SERVER}
+      - ACCOUNT_8_ENVIRONMENT=${ACCOUNT_8_ENVIRONMENT}
+      - ACCOUNT_9_NAME=${ACCOUNT_9_NAME}
+      - ACCOUNT_9_USERNAME=${ACCOUNT_9_USERNAME}
+      - ACCOUNT_9_PASSWORD=${ACCOUNT_9_PASSWORD}
+      - ACCOUNT_9_SERVER=${ACCOUNT_9_SERVER}
+      - ACCOUNT_9_ENVIRONMENT=${ACCOUNT_9_ENVIRONMENT}
+      - ACCOUNT_10_NAME=${ACCOUNT_10_NAME}
+      - ACCOUNT_10_USERNAME=${ACCOUNT_10_USERNAME}
+      - ACCOUNT_10_PASSWORD=${ACCOUNT_10_PASSWORD}
+      - ACCOUNT_10_SERVER=${ACCOUNT_10_SERVER}
+      - ACCOUNT_10_ENVIRONMENT=${ACCOUNT_10_ENVIRONMENT}
+      - ACCOUNT_11_NAME=${ACCOUNT_11_NAME}
+      - ACCOUNT_11_USERNAME=${ACCOUNT_11_USERNAME}
+      - ACCOUNT_11_PASSWORD=${ACCOUNT_11_PASSWORD}
+      - ACCOUNT_11_SERVER=${ACCOUNT_11_SERVER}
+      - ACCOUNT_11_ENVIRONMENT=${ACCOUNT_11_ENVIRONMENT}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    networks:
+      - trading-network
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  trading-network:
+    driver: bridge
+    name: trading-network
+
+volumes:
+  trading-data:
+    driver: local
